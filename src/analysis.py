@@ -84,7 +84,7 @@ def run_numpy_block(rows):
     return prices, table
 
 
-def make_charts(project_root, by_year, by_fuel):
+def make_charts(project_root, by_year, by_fuel, prices, table):
     """Строит и сохраняет первые два графика в папку charts/."""
     charts_dir = os.path.join(project_root, "charts")
     os.makedirs(charts_dir, exist_ok=True)
@@ -112,6 +112,25 @@ def make_charts(project_root, by_year, by_fuel):
     fig.savefig(os.path.join(charts_dir, "price_by_fuel.png"), dpi=160, bbox_inches="tight")
     plt.close(fig)
 
+    # 3. Гистограмма: распределение цен
+    fig, ax = plt.subplots()
+    ax.hist(prices, bins=25)
+    ax.set_title("Распределение цен автомобилей")
+    ax.set_xlabel("Цена")
+    ax.set_ylabel("Количество авто")
+    fig.savefig(os.path.join(charts_dir, "price_hist.png"), dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+    # 4. Точки (scatter): пробег против цены
+    kms = table[:, 1]
+    fig, ax = plt.subplots()
+    ax.scatter(kms, prices, alpha=0.4)
+    ax.set_title("Зависимость цены от пробега")
+    ax.set_xlabel("Пробег, км")
+    ax.set_ylabel("Цена")
+    fig.savefig(os.path.join(charts_dir, "year_vs_price.png"), dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
 
 def main():
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -133,15 +152,25 @@ def main():
     ratio_avg = price_per_1000_km(rows)
 
     prices, table = run_numpy_block(rows)
-    make_charts(project_root, by_year, by_fuel)
+    make_charts(project_root, by_year, by_fuel, prices, table)
+    lines = [
+        f"\nСтрок загружено: {len(rows)}",
+        f"Сумма цен: {total_price(rows)}",
+        f"Средняя цена: {average_price(rows):.2f}",
+        f"Самая дорогая категория топлива: {top_fuel} ({top_fuel_price:.2f})",
+        f"Средняя цена в {latest_year} году: {latest_year_price:.2f}",
+        f"Manual vs Automatic: {manual_avg:.2f} vs {auto_avg:.2f}",
+        f"Средняя цена на 1000 км пробега: {ratio_avg:.2f}",
+    ]
+    report_text = "\n".join(lines) + "\n"
 
-    print("\nСтрок загружено:", len(rows))
-    print("Сумма цен:", total_price(rows))
-    print(f"Средняя цена: {average_price(rows):.2f}")
-    print(f"Самая дорогая категория топлива: {top_fuel} ({top_fuel_price:.2f})")
-    print(f"Средняя цена в {latest_year} году: {latest_year_price:.2f}")
-    print(f"Manual vs Automatic: {manual_avg:.2f} vs {auto_avg:.2f}")
-    print(f"Средняя цена на 1000 км пробега: {ratio_avg:.2f}")
+    print(report_text)
+
+    results_dir = os.path.join(project_root, "results")
+    os.makedirs(results_dir, exist_ok=True)
+    answers_path = os.path.join(results_dir, "answers.txt")
+    with open(answers_path, mode="w", encoding="utf-8") as out:
+        out.write(report_text)
 
 if __name__ == "__main__":
     main()
