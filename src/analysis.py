@@ -84,6 +84,35 @@ def run_numpy_block(rows):
     return prices, table
 
 
+def make_charts(project_root, by_year, by_fuel):
+    """Строит и сохраняет первые два графика в папку charts/."""
+    charts_dir = os.path.join(project_root, "charts")
+    os.makedirs(charts_dir, exist_ok=True)
+
+    # 1. Линия: средняя цена по годам
+    years = sorted(by_year.keys())
+    year_prices = [by_year[y] for y in years]
+    fig, ax = plt.subplots()
+    ax.plot(years, year_prices, marker="o")
+    ax.set_title("Средняя цена по году выпуска")
+    ax.set_xlabel("Год выпуска")
+    ax.set_ylabel("Средняя цена")
+    fig.savefig(os.path.join(charts_dir, "price_by_year.png"), dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+    # 2. Столбцы: средняя цена по типу топлива (ось Y от 0)
+    fuels = list(by_fuel.keys())
+    fuel_prices = [by_fuel[f] for f in fuels]
+    fig, ax = plt.subplots()
+    ax.bar(fuels, fuel_prices)
+    ax.set_ylim(bottom=0)
+    ax.set_title("Средняя цена по типу топлива")
+    ax.set_xlabel("Тип топлива")
+    ax.set_ylabel("Средняя цена")
+    fig.savefig(os.path.join(charts_dir, "price_by_fuel.png"), dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
 def main():
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     csv_path = os.path.join(project_root, "data", "Car details v3.csv")
@@ -104,6 +133,7 @@ def main():
     ratio_avg = price_per_1000_km(rows)
 
     prices, table = run_numpy_block(rows)
+    make_charts(project_root, by_year, by_fuel)
 
     print("\nСтрок загружено:", len(rows))
     print("Сумма цен:", total_price(rows))
