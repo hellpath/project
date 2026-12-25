@@ -159,7 +159,7 @@ def main():
         f"Средняя цена: {average_price(rows):.2f}",
         f"Самая дорогая категория топлива: {top_fuel} ({top_fuel_price:.2f})",
         f"Средняя цена в {latest_year} году: {latest_year_price:.2f}",
-        f"Manual vs Automatic: {manual_avg:.2f} vs {auto_avg:.2f}",
+        f"Механика vs Автомат: {manual_avg:.2f} vs {auto_avg:.2f}",
         f"Средняя цена на 1000 км пробега: {ratio_avg:.2f}",
     ]
     report_text = "\n".join(lines) + "\n"
