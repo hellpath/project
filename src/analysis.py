@@ -65,6 +65,23 @@ def price_per_1000_km(rows):
     return sum(ratios) / len(ratios) if ratios else 0.0
 
 
+def run_numpy_block(rows):
+    # Блок NumPy: одномерный массив цен, маска выше среднего и таблица (год, пробег)
+    prices = np.array([r["price"] for r in rows], dtype=float)
+    print("NumPy форма цен:", prices.shape)
+    print(f"Средняя / максимальная цена: {prices.mean():.2f} {prices.max():.2f}")
+
+    # Булева маска: оставляем только цены строго выше среднего
+    above_avg = prices[prices > prices.mean()]
+    print("Кол-во выше средней цены:", len(above_avg))
+
+    # Таблица из двух числовых столбцов: год выпуска и пробег
+    table = np.array([[r["year"], r["km"]] for r in rows], dtype=float)
+    print("NumPy форма таблицы:", table.shape)
+    print("Первые 3 строки, 2 столбца:\n", table[:3, :2])
+    print("\n","="*20)
+
+    return prices, table
 
 
 def main():
@@ -86,7 +103,9 @@ def main():
     manual_avg, auto_avg = compare_two_groups(rows, "transmission", "Manual", "Automatic")
     ratio_avg = price_per_1000_km(rows)
 
-    print("Строк загружено:", len(rows))
+    prices, table = run_numpy_block(rows)
+
+    print("\nСтрок загружено:", len(rows))
     print("Сумма цен:", total_price(rows))
     print(f"Средняя цена: {average_price(rows):.2f}")
     print(f"Самая дорогая категория топлива: {top_fuel} ({top_fuel_price:.2f})")
